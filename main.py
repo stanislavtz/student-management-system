@@ -1,7 +1,7 @@
 import sys
 
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QTableWidget, QGridLayout
 
 
 class MainWindow(QMainWindow):
@@ -18,6 +18,14 @@ class MainWindow(QMainWindow):
 
         about_action_item = QAction("About", self)
         help_menu_item.addAction(about_action_item)
+
+        grid = QGridLayout()
+
+        self.table = QTableWidget()
+        self.table.setColumnCount(4)
+        self.table.setHorizontalHeaderLabels(("id", "Name", "Course", "Mobile"))
+
+        self.setCentralWidget(self.table)
 
 
 
