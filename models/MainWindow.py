@@ -105,11 +105,13 @@ class MainWindow(QMainWindow):
         self.load_data() # Refresh window
 
     def edit_student(self):
+        """Activate edit dialog"""
         edit_dialog = EditDialog()
         edit_dialog.exec()
         self.load_data()
 
     def delete_student(self):
+        """Activate delete dialog"""
         delete_dialog = DeleteDialog()
         delete_dialog.exec()
         self.load_data()
