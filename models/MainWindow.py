@@ -129,6 +129,11 @@ class MainWindow(QMainWindow):
 
     def delete_student(self):
         """Activate delete dialog"""
-        delete_dialog = DeleteDialog()
+
+        # Get current selected row data
+        selected_row = self.table.currentRow()
+        student_id = self.table.item(selected_row, 0).text()
+
+        # Render delete dialog
+        delete_dialog = DeleteDialog(self, student_id)
         delete_dialog.exec()
-        self.load_data() # Refresh main window table
