@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QDialog, QVBoxLayout, QLineEdit, QPushButton, QCombo
 class InsertDialog(QDialog):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Insert Student")
+        self.setWindowTitle("Add New Student")
         self.resize(300, 200)
 
         layout = QVBoxLayout()
