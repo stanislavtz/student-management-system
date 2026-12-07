@@ -106,12 +106,29 @@ class MainWindow(QMainWindow):
 
     def edit_student(self):
         """Activate edit dialog"""
-        edit_dialog = EditDialog()
+
+        # Get current selected row data
+        selected_row = self.table.currentRow()
+
+        row_data = []
+
+        for col in range(self.table.columnCount()):
+            item = self.table.item(selected_row, col)
+
+            if item:
+                row_data.append(item.text())
+            else:
+                row_data.append(None)
+
+        student_id, name, course, mobile = row_data
+
+        # Render Edit dialog on the screen
+        edit_dialog = EditDialog(student_id, name, course, mobile)
         edit_dialog.exec()
-        self.load_data()
+        self.load_data() # Refresh main window table
 
     def delete_student(self):
         """Activate delete dialog"""
         delete_dialog = DeleteDialog()
         delete_dialog.exec()
-        self.load_data()
+        self.load_data() # Refresh main window table
