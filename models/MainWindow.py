@@ -1,4 +1,6 @@
 import sqlite3
+from idlelib.help_about import AboutDialog
+
 from PyQt6.QtWidgets import QMainWindow, QTableWidget, QTableWidgetItem, QToolBar, QStatusBar, \
     QPushButton
 from PyQt6.QtGui import QAction, QIcon
@@ -7,6 +9,7 @@ from models.InsertDialog import InsertDialog
 from models.SearchDialog import SearchDialog
 from models.EditDialog import EditDialog
 from models.DeleteDialog import DeleteDialog
+from models.AboutDialog import AboutDialog
 
 
 class MainWindow(QMainWindow):
@@ -27,6 +30,7 @@ class MainWindow(QMainWindow):
         add_student_action.triggered.connect(self.insert_student)
 
         about_action = QAction("About", self)
+        about_action.triggered.connect(self.about)
         help_menu_item.addAction(about_action)
 
         search_student_action = QAction("Search Student", self)
@@ -137,3 +141,7 @@ class MainWindow(QMainWindow):
         # Render delete dialog
         delete_dialog = DeleteDialog(self, student_id)
         delete_dialog.exec()
+
+    def about(self):
+        about_dialog = AboutDialog()
+        about_dialog.exec()
