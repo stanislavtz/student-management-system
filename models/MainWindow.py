@@ -51,7 +51,7 @@ class MainWindow(QMainWindow):
         self.load_data()
 
     def search_student(self):
-        search_dialog = SearchDialog()
+        search_dialog = SearchDialog(self)
         search_dialog.exec()
         self.load_data()
 
