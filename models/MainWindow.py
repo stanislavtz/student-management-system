@@ -1,9 +1,12 @@
 import sqlite3
-from PyQt6.QtWidgets import QMainWindow, QTableWidget, QTableWidgetItem, QToolBar
+from PyQt6.QtWidgets import QMainWindow, QTableWidget, QTableWidgetItem, QToolBar, QStatusBar, \
+    QPushButton
 from PyQt6.QtGui import QAction, QIcon
 
 from models.InsertDialog import InsertDialog
 from models.SearchDialog import SearchDialog
+from models.EditDialog import EditDialog
+from models.DeleteDialog import DeleteDialog
 
 
 class MainWindow(QMainWindow):
@@ -52,6 +55,30 @@ class MainWindow(QMainWindow):
         toolbar.addAction(search_action)
         search_action.triggered.connect(self.search_student)
 
+        # Add status bar with two buttons for edit and delete student
+        self.status_bar = QStatusBar()
+        self.setStatusBar(self.status_bar)
+
+        # Detect a cell clicked
+        self.table.cellClicked.connect(self.cell_clicked)
+
+    def cell_clicked(self):
+        """Detect any cell in the students table is been clicked"""
+        edit_button = QPushButton("Edit Student", self)
+        edit_button.clicked.connect(self.edit_student)
+
+        delete_button = QPushButton("Delete Student", self)
+        delete_button.clicked.connect(self.delete_student)
+
+        # Removes buttons from status bar
+        children = self.findChildren(QPushButton)
+        for child in children:
+            self.status_bar.removeWidget(child)
+
+        # Add buttons to the status bar
+        self.status_bar.addWidget(edit_button)
+        self.status_bar.addWidget(delete_button)
+
     def load_data(self):
         """Load data from database and render it in table"""
         connection = sqlite3.connect("database.db")
@@ -77,3 +104,12 @@ class MainWindow(QMainWindow):
         search_dialog.exec()
         self.load_data() # Refresh window
 
+    def edit_student(self):
+        edit_dialog = EditDialog()
+        edit_dialog.exec()
+        self.load_data()
+
+    def delete_student(self):
+        delete_dialog = DeleteDialog()
+        delete_dialog.exec()
+        self.load_data()
