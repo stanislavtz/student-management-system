@@ -31,6 +31,7 @@ class InsertDialog(QDialog):
         self.setLayout(layout)
 
     def add_student(self):
+        """Add new student to database"""
         connection = sqlite3.connect("database.db")
         cursor = connection.cursor()
 
