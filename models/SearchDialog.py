@@ -1,8 +1,7 @@
-import sqlite3
-import re
-
+from database.DataBaseConnection import DataBaseConnection
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLineEdit, QPushButton
+
 
 class SearchDialog(QDialog):
     def __init__(self, window):
@@ -26,7 +25,7 @@ class SearchDialog(QDialog):
     def search(self):
         self.clear_selection()
 
-        connection = sqlite3.connect("database.db")
+        connection = DataBaseConnection().connect()
         name = self.search_field.text()
 
         if name:
@@ -41,7 +40,6 @@ class SearchDialog(QDialog):
                 )
 
                 for item in items:
-                    print(item.text())
                     item.setSelected(True)
         else:
             self.clear_selection()

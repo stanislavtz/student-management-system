@@ -1,5 +1,5 @@
-import sqlite3
 from PyQt6.QtWidgets import QDialog, QVBoxLayout, QLineEdit, QPushButton, QComboBox
+from database.DataBaseConnection import DataBaseConnection
 
 
 class EditDialog(QDialog):
@@ -40,8 +40,8 @@ class EditDialog(QDialog):
         self.setLayout(layout)
 
     def edit_student(self):
-        conn = sqlite3.connect("database.db")
-        cursor = conn.cursor()
+        connection = DataBaseConnection().connect()
+        cursor = connection.cursor()
 
         query = "UPDATE students SET name = ?, course = ?, mobile = ? WHERE id = ?"
         name = self.name_field.text()
@@ -50,9 +50,9 @@ class EditDialog(QDialog):
         values = (name, course, mobile, self.student_id)
 
         cursor.execute(query, values)
-        conn.commit()
+        connection.commit()
 
         cursor.close()
-        conn.close()
+        connection.close()
 
         self.accept()

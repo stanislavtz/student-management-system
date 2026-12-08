@@ -1,6 +1,5 @@
-import sqlite3
-
 from PyQt6.QtWidgets import QDialog, QVBoxLayout, QLineEdit, QPushButton, QComboBox
+from database.DataBaseConnection import DataBaseConnection
 
 
 class InsertDialog(QDialog):
@@ -32,7 +31,7 @@ class InsertDialog(QDialog):
 
     def add_student(self):
         """Add new student to database"""
-        connection = sqlite3.connect("database.db")
+        connection = DataBaseConnection().connect()
         cursor = connection.cursor()
 
         name = self.name_field.text()

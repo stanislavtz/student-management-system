@@ -1,9 +1,8 @@
-import sqlite3
-from idlelib.help_about import AboutDialog
-
 from PyQt6.QtWidgets import QMainWindow, QTableWidget, QTableWidgetItem, QToolBar, QStatusBar, \
     QPushButton
 from PyQt6.QtGui import QAction, QIcon
+
+from database.DataBaseConnection import DataBaseConnection
 
 from models.InsertDialog import InsertDialog
 from models.SearchDialog import SearchDialog
@@ -85,7 +84,7 @@ class MainWindow(QMainWindow):
 
     def load_data(self):
         """Load data from database and render it in table"""
-        connection = sqlite3.connect("database.db")
+        connection = DataBaseConnection().connect()
         data = connection.execute("SELECT * FROM students ORDER BY id")
         students = data.fetchall()
 
@@ -142,6 +141,7 @@ class MainWindow(QMainWindow):
         delete_dialog = DeleteDialog(self, student_id)
         delete_dialog.exec()
 
-    def about(self):
+    @staticmethod
+    def about():
         about_dialog = AboutDialog()
         about_dialog.exec()

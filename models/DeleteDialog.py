@@ -1,6 +1,5 @@
-import sqlite3
-
 from PyQt6.QtWidgets import QDialog, QPushButton, QLabel, QGridLayout, QMessageBox
+from database.DataBaseConnection import DataBaseConnection
 
 
 class DeleteDialog(QDialog):
@@ -29,15 +28,15 @@ class DeleteDialog(QDialog):
         self.setLayout(grid)
 
     def delete_student(self):
-        conn = sqlite3.connect('database.db')
-        cursor = conn.cursor()
+        connection = DataBaseConnection().connect()
+        cursor = connection.cursor()
         query = "DELETE FROM students WHERE id = ?"
         values = (self.student_id,)
         cursor.execute(query, values)
 
-        conn.commit()
+        connection.commit()
         cursor.close()
-        conn.close()
+        connection.close()
         self.window.load_data()
         self.accept()
 
