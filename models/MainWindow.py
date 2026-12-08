@@ -11,6 +11,36 @@ from models.DeleteDialog import DeleteDialog
 from models.AboutDialog import AboutDialog
 
 
+def select_student(table):
+    # Get current selected row data
+    selected_row = table.currentRow()
+
+    row_data = []
+
+    for col in range(table.columnCount()):
+        item = table.item(selected_row, col)
+
+        if item:
+            row_data.append(item.text())
+        else:
+            row_data.append(None)
+
+    name, course, mobile = row_data
+
+    # Fetch the student from database
+    connection = DataBaseConnection().connect()
+    with connection.cursor() as cursor:
+        query = """
+        SELECT * FROM students 
+        WHERE name = %s AND course = %s AND mobile = %s
+        """
+        values = (name, course, mobile)
+        cursor.execute(query, values)
+        student = cursor.fetchone()
+
+    return student
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -38,8 +68,8 @@ class MainWindow(QMainWindow):
 
         # Create table
         self.table = QTableWidget()
-        self.table.setColumnCount(4)
-        self.table.setHorizontalHeaderLabels(("id", "Name", "Course", "Mobile"))
+        self.table.setColumnCount(3)
+        self.table.setHorizontalHeaderLabels(("Name", "Course", "Mobile"))
         self.table.verticalHeader().setVisible(False) # Remove row indexes
         self.setCentralWidget(self.table)
 
@@ -86,7 +116,7 @@ class MainWindow(QMainWindow):
         """Load data from database and render it in table"""
         connection = DataBaseConnection().connect()
         with connection.cursor() as cursor:
-            cursor.execute("SELECT * FROM students ORDER BY id")
+            cursor.execute("SELECT name, course, mobile FROM students ORDER BY id")
             students = cursor.fetchall()
 
         self.table.setRowCount(len(students))
@@ -110,35 +140,22 @@ class MainWindow(QMainWindow):
 
     def edit_student(self):
         """Activate edit dialog"""
-
-        # Get current selected row data
-        selected_row = self.table.currentRow()
-
-        row_data = []
-
-        for col in range(self.table.columnCount()):
-            item = self.table.item(selected_row, col)
-
-            if item:
-                row_data.append(item.text())
-            else:
-                row_data.append(None)
-
-        student_id, name, course, mobile = row_data
+        # Select student from table
+        student = select_student(self.table)
 
         # Render Edit dialog on the screen
+        student_id, name, course, mobile = student
         edit_dialog = EditDialog(student_id, name, course, mobile)
         edit_dialog.exec()
         self.load_data() # Refresh main window table
 
     def delete_student(self):
         """Activate delete dialog"""
-
-        # Get current selected row data
-        selected_row = self.table.currentRow()
-        student_id = self.table.item(selected_row, 0).text()
+        # Select student from table
+        student = select_student(self.table)
 
         # Render delete dialog
+        student_id = student[0]
         delete_dialog = DeleteDialog(self, student_id)
         delete_dialog.exec()
 
