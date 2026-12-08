@@ -24,6 +24,33 @@ class SearchDialog(QDialog):
         self.setLayout(layout)
 
     def search(self):
+        self.clear_selection()
+
+        connection = sqlite3.connect("database.db")
+        name = self.search_field.text()
+
+        if name:
+            query = "SELECT * FROM students WHERE name LIKE ?"
+            data = connection.execute(query, (f"%{name}%",))
+            searched_students = data.fetchall()
+            for student in searched_students:
+                student_name = student[1]
+                items = self.window.table.findItems(
+                    student_name,
+                    Qt.MatchFlag.MatchFixedString
+                )
+
+                for item in items:
+                    print(item.text())
+                    item.setSelected(True)
+        else:
+            self.clear_selection()
+
+        connection.close()
+
+        self.accept()
+
+    def clear_selection(self):
         items = self.window.table.findItems(
             "*",
             Qt.MatchFlag.MatchWildcard
@@ -31,23 +58,3 @@ class SearchDialog(QDialog):
 
         for item in items:
             item.setSelected(False)
-
-        conn = sqlite3.connect("database.db")
-        name = self.search_field.text()
-
-        query = "SELECT * FROM students WHERE name LIKE ?"
-        data = conn.execute(query, (f"%{name}%",))
-        searched_students = data.fetchall()
-        for student in searched_students:
-            items = self.window.table.findItems(
-                student[1],
-                Qt.MatchFlag.MatchFixedString
-            )
-
-            for item in items:
-                print(item.text())
-                item.setSelected(True)
-
-        conn.close()
-
-        self.accept()
