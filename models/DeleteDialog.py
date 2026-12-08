@@ -29,13 +29,12 @@ class DeleteDialog(QDialog):
 
     def delete_student(self):
         connection = DataBaseConnection().connect()
-        cursor = connection.cursor()
-        query = "DELETE FROM students WHERE id = ?"
-        values = (self.student_id,)
-        cursor.execute(query, values)
+        with connection.cursor() as cursor:
+            query = "DELETE FROM students WHERE id = %s"
+            values = (self.student_id,)
+            cursor.execute(query, values)
 
         connection.commit()
-        cursor.close()
         connection.close()
         self.window.load_data()
         self.accept()

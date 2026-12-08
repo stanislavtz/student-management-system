@@ -40,19 +40,17 @@ class EditDialog(QDialog):
         self.setLayout(layout)
 
     def edit_student(self):
-        connection = DataBaseConnection().connect()
-        cursor = connection.cursor()
-
-        query = "UPDATE students SET name = ?, course = ?, mobile = ? WHERE id = ?"
         name = self.name_field.text()
         course = self.course_field.currentText()
         mobile = self.mobile_field.text()
-        values = (name, course, mobile, self.student_id)
+        student_id = self.student_id
 
-        cursor.execute(query, values)
+        connection = DataBaseConnection().connect()
+        with connection.cursor() as cursor:
+            query = "UPDATE students SET name = %s, course = %s, mobile = %s WHERE id = %s"
+            values = (name, course, mobile, student_id)
+            cursor.execute(query, values)
         connection.commit()
-
-        cursor.close()
         connection.close()
 
         self.accept()

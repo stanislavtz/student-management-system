@@ -31,20 +31,16 @@ class InsertDialog(QDialog):
 
     def add_student(self):
         """Add new student to database"""
-        connection = DataBaseConnection().connect()
-        cursor = connection.cursor()
-
         name = self.name_field.text()
         course = self.course_field.currentText()
         mobile = self.phone_num_field.text()
 
-        query = "INSERT INTO students (name, course, mobile) VALUES (?, ?, ?)"
-        values = (name, course, mobile)
-
-        cursor.execute(query, values)
+        connection = DataBaseConnection().connect()
+        with connection.cursor() as cursor:
+            query = "INSERT INTO students (name, course, mobile) VALUES (%s, %s, %s)"
+            values = (name, course, mobile)
+            cursor.execute(query, values)
         connection.commit()
-
-        cursor.close()
         connection.close()
 
         self.accept()

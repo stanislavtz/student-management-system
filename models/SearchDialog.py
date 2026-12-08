@@ -24,23 +24,25 @@ class SearchDialog(QDialog):
 
     def search(self):
         self.clear_selection()
-
-        connection = DataBaseConnection().connect()
         name = self.search_field.text()
+        connection = DataBaseConnection().connect()
 
         if name:
-            query = "SELECT * FROM students WHERE name LIKE ?"
-            data = connection.execute(query, (f"%{name}%",))
-            searched_students = data.fetchall()
-            for student in searched_students:
-                student_name = student[1]
-                items = self.window.table.findItems(
-                    student_name,
-                    Qt.MatchFlag.MatchFixedString
-                )
+            with connection.cursor() as cursor:
+                query = "SELECT * FROM students WHERE name LIKE %s"
+                values = (f"%{name.title()}%",)
+                cursor.execute(query, values)
+                searched_students = cursor.fetchall()
 
-                for item in items:
-                    item.setSelected(True)
+                for student in searched_students:
+                    student_name = student[1]
+                    items = self.window.table.findItems(
+                        student_name,
+                        Qt.MatchFlag.MatchFixedString
+                    )
+
+                    for item in items:
+                        item.setSelected(True)
         else:
             self.clear_selection()
 

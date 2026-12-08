@@ -85,8 +85,9 @@ class MainWindow(QMainWindow):
     def load_data(self):
         """Load data from database and render it in table"""
         connection = DataBaseConnection().connect()
-        data = connection.execute("SELECT * FROM students ORDER BY id")
-        students = data.fetchall()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM students ORDER BY id")
+            students = cursor.fetchall()
 
         self.table.setRowCount(len(students))
         for row_index, student in enumerate(students):
@@ -95,16 +96,16 @@ class MainWindow(QMainWindow):
 
         connection.close()
 
-    def insert_student(self):
-        """Open modal window to insert student into table"""
-        insert_dialog = InsertDialog()
-        insert_dialog.exec()
-        self.load_data() # Refresh window
-
     def search_student(self):
         """Open modal window to search for student from table"""
         search_dialog = SearchDialog(self)
         search_dialog.exec()
+        self.load_data() # Refresh window
+
+    def insert_student(self):
+        """Open modal window to insert student into table"""
+        insert_dialog = InsertDialog()
+        insert_dialog.exec()
         self.load_data() # Refresh window
 
     def edit_student(self):
